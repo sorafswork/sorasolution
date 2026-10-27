@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/site/section-header";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { buildEnquiryMessage, waLink, WA_PRIMARY, WA_SECONDARY } from "@/lib/enquiry";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your full name").max(80),
