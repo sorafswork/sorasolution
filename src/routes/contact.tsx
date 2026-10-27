@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { pageSeo } from "@/lib/seo";
+import { buildEnquiryMessage, waLink, WA_PRIMARY, WA_SECONDARY } from "@/lib/enquiry";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -55,8 +56,11 @@ function Contact() {
       toast.error(first?.message ?? "Please check your inputs");
       return;
     }
+    const message = buildEnquiryMessage(form);
     setSent(true);
-    toast.success("Message received! We'll be in touch within 24 hours.");
+    // One-tap handoff: open WhatsApp with the enquiry pre-filled (primary number).
+    window.open(waLink(WA_PRIMARY, message), "_blank", "noopener");
+    toast.success("Message ready! Tap a button to send it to our team.");
   };
 
   return (
@@ -126,6 +130,27 @@ function Contact() {
                   <h3 className="mt-4 font-display text-2xl font-bold">Message received!</h3>
                   <p className="mt-2 text-sm text-muted-foreground">
                     Thanks {form.name || "there"} — we'll get back to you within 24 hours.
+                  </p>
+                  <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+                    <a
+                      href={waLink(WA_PRIMARY, buildEnquiryMessage(form))}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-brand px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow-blue"
+                    >
+                      <MessageCircle className="h-4 w-4" /> Send to WhatsApp — +91 73977 32494
+                    </a>
+                    <a
+                      href={waLink(WA_SECONDARY, buildEnquiryMessage(form))}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold transition-colors hover:border-primary/60"
+                    >
+                      <MessageCircle className="h-4 w-4" /> Send to +91 95002 82415
+                    </a>
+                  </div>
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    One tap forwards your enquiry to our team — send to either number (or both).
                   </p>
                 </motion.div>
               ) : (
