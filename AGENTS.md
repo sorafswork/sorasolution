@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Serve critical videos from `public/media` with poster fallbacks so they work on any static hosting platform.
+- Keep SEO-page styling and the copy-review experience scoped to `/seo` so changes do not alter other pages.
