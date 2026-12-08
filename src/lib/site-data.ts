@@ -68,9 +68,9 @@ export const FAQS = [
 ];
 
 export const STATS = [
-  { value: 120, suffix: "+", label: "Projects Completed" },
-  { value: 80, suffix: "+", label: "Happy Clients" },
-  { value: 5, suffix: "+", label: "Years of Experience" },
-  { value: 250, suffix: "+", label: "Positive Reviews" },
-  { value: 65, suffix: "%", label: "Repeat Clients" },
+  { value: 58, suffix: "+", label: "Projects Completed" },
+  { value: 60, suffix: "+", label: "Happy Clients" },
+  { value: 4, suffix: "+", label: "Years of Experience" },
+  { value: 100, suffix: "+", label: "Positive Reviews" },
+  { value: 90, suffix: "%", label: "Repeat Clients" },
 ];
