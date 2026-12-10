@@ -1,9 +1,11 @@
 {
   "version": 1,
-  "asset_id": "c8b2eefe-84b7-4bd3-942c-84dfceee49a5",
+  "asset_id": "93ca27e2-523b-475b-b407-aa7050730d31",
   "project_id": "052a58c7-a4cf-45aa-a768-5c4eee8282f7",
-  "url": "/__l5e/assets-v1/c8b2eefe-84b7-4bd3-942c-84dfceee49a5/sora-client-journey-intro.mp4",
-  "original_filename": "sora-client-journey-intro.mp4",
-  "size": 5954186,
-  "created_at": "2026-09-19T18:39:22Z"
+  "url": "/__l5e/assets-v1/93ca27e2-523b-475b-b407-aa7050730d31/sora-client-journey-clean.mp4",
+  "r2_key": "a/v1/052a58c7-a4cf-45aa-a768-5c4eee8282f7/93ca27e2-523b-475b-b407-aa7050730d31/sora-client-journey-clean.mp4",
+  "original_filename": "sora-client-journey-clean.mp4",
+  "size": 1437992,
+  "content_type": "video/mp4",
+  "created_at": "2026-12-10T07:26:54Z"
 }
