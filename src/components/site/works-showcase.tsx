@@ -1,7 +1,9 @@
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
-import { ExternalLink, X, Clock, Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, ExternalLink, X, Clock } from "lucide-react";
 import { SectionHeader } from "@/components/site/section-header";
+import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import w1 from "@/assets/w1.jpg";
 import w2 from "@/assets/w2.jpg";
@@ -167,7 +169,26 @@ const PROJECTS: Project[] = [
 export function WorksShowcase() {
   const [filter, setFilter] = useState<string>("All");
   const [active, setActive] = useState<Project | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isMobile = useIsMobile();
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const orbitRotation = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [-18, 18],
+  );
+  const counterRotation = useTransform(orbitRotation, (value) => -value);
   const list = filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.cat === filter);
+  const activeIndex = Math.min(selectedIndex, list.length - 1);
+
+  const moveProject = (direction: number) => {
+    setSelectedIndex((current) => (current + direction + list.length) % list.length);
+  };
 
   useEffect(() => {
     if (!active) return;
@@ -183,7 +204,7 @@ export function WorksShowcase() {
 
   return (
     <>
-      <section className="mx-auto max-w-7xl px-4 md:px-6 py-20">
+      <section ref={sectionRef} className="mx-auto max-w-7xl px-4 md:px-6 py-20">
         <SectionHeader
           eyebrow="Recent work"
           title={<>Our <span className="text-gradient-gold">works</span></>}
@@ -192,72 +213,118 @@ export function WorksShowcase() {
         <div className="h-10" />
         <div className="flex flex-wrap justify-center gap-2">
           {CATEGORIES.map((c) => (
-            <button
+            <Button
               key={c}
-              onClick={() => setFilter(c)}
+              type="button"
+              onClick={() => {
+                setFilter(c);
+                setSelectedIndex(0);
+              }}
+              variant={filter === c ? "default" : "outline"}
               className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-medium transition-all border",
+                "h-auto rounded-full px-4 py-1.5 text-sm font-medium transition-all",
                 filter === c
-                  ? "bg-gradient-brand text-primary-foreground border-transparent shadow-glow-blue"
+                  ? "border-transparent bg-gradient-brand text-primary-foreground shadow-glow-blue"
                   : "border-border bg-card/60 text-muted-foreground hover:text-foreground",
               )}
             >
               {c}
-            </button>
+            </Button>
           ))}
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 pb-12">
-          {list.map((p, i) => (
-            <motion.article
-              key={p.title + i}
-              layout
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: (i % 6) * 0.04 }}
-              whileHover={{ y: -6 }}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card transition-shadow hover:shadow-glow-blue cursor-pointer"
-              onClick={() => setActive(p)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && setActive(p)}
-              aria-label={`View details for ${p.title}`}
+        <div className="relative mx-auto mt-8 max-w-6xl pb-12">
+          <div className="relative h-[360px] overflow-hidden sm:h-[470px]">
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/20 sm:h-[390px]"
+              style={{ rotate: orbitRotation }}
             >
-              <div className="relative overflow-hidden aspect-[4/3]">
-                <img
-                  src={p.img}
-                  alt={`${p.title} website designed and developed by SoRa Innovative Solution`}
-                  loading="lazy"
-                  width={1200}
-                  height={912}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <span className="absolute top-3 left-3 rounded-full bg-gold/15 border border-gold/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-gold backdrop-blur-md">
-                  {p.cat}
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent opacity-90" />
-                {/* live preview sweep */}
-                <motion.div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 skew-x-12 bg-gradient-to-r from-transparent via-foreground/10 to-transparent"
-                  animate={{ x: ["0%", "420%"] }}
-                  transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: (i % 6) * 0.6 }}
-                />
-                <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-background/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-primary backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 animate-ping rounded-full bg-gold" /> Live
-                </span>
-                <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-shimmer">{p.title}</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">Tap to view project details</p>
-                  </div>
-                  <span className="rounded-full border border-primary/40 bg-primary/15 p-2 text-primary backdrop-blur-md transition-transform group-hover:scale-110">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-            </motion.article>
-          ))}
+              <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-glow-gold" />
+            </motion.div>
+
+            <motion.div className="absolute inset-0" style={{ rotate: orbitRotation }}>
+              {list.map((p, index) => {
+                let orbitIndex = index - activeIndex;
+                if (orbitIndex > list.length / 2) orbitIndex -= list.length;
+                if (orbitIndex < -list.length / 2) orbitIndex += list.length;
+
+                const distance = Math.abs(orbitIndex);
+                const x = orbitIndex * (isMobile ? 145 : 230);
+                const y = distance * 18;
+                const scale = Math.max(0.58, 1 - distance * 0.12);
+                const opacity = Math.max(0.18, 1 - distance * 0.2);
+
+                return (
+                  <motion.button
+                    key={p.title}
+                    type="button"
+                    aria-label={orbitIndex === 0 ? `Open details for ${p.title}` : `Show ${p.title} in the works carousel`}
+                    aria-pressed={orbitIndex === 0}
+                    onClick={() => orbitIndex === 0 ? setActive(p) : setSelectedIndex(index)}
+                    animate={{ x, y, scale, opacity }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: "easeOut" }}
+                    style={{ rotate: counterRotation, zIndex: list.length - distance }}
+                    className="group absolute left-1/2 top-1/2 w-[min(74vw,350px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-primary/30 bg-card/75 text-left shadow-glow-blue backdrop-blur-xl transition-shadow hover:shadow-glow-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-[350px]"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img
+                        src={p.img}
+                        alt={`${p.title} website designed and developed by SoRa Innovative Solution`}
+                        loading="lazy"
+                        width={1200}
+                        height={912}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <span className="absolute left-3 top-3 rounded-full border border-gold/40 bg-background/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-gold backdrop-blur-md">
+                        {p.cat}
+                      </span>
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-background/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-primary backdrop-blur-md">
+                        <span className="h-1.5 w-1.5 animate-ping rounded-full bg-gold" /> Live
+                      </span>
+                      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+                      <div className="absolute bottom-4 left-4 right-4">
+                        <h3 className="font-display text-lg font-bold text-shimmer">{p.title}</h3>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {orbitIndex === 0 ? "Open project details" : "Select project"}
+                        </p>
+                      </div>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          </div>
+
+          <div className="flex items-center justify-center gap-5" aria-label="Project navigation">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Previous project"
+              title="Previous project"
+              onClick={() => moveProject(-1)}
+              disabled={list.length < 2}
+              className="glass-card border-primary/30 text-primary hover:text-gold"
+            >
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            <span className="min-w-20 text-center font-display text-sm font-semibold tabular-nums text-gold" aria-live="polite">
+              {String(activeIndex + 1).padStart(2, "0")} / {String(list.length).padStart(2, "0")}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Next project"
+              title="Next project"
+              onClick={() => moveProject(1)}
+              disabled={list.length < 2}
+              className="glass-card border-primary/30 text-primary hover:text-gold"
+            >
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          </div>
         </div>
       </section>
 
