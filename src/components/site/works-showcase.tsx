@@ -234,16 +234,16 @@ export function WorksShowcase() {
         </div>
 
         <div className="relative mx-auto mt-8 max-w-6xl pb-12">
-          <div className="relative h-[360px] overflow-hidden sm:h-[470px]">
+          <div className="relative h-[260px] overflow-hidden sm:h-[380px]">
             <motion.div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/20 sm:h-[390px]"
+              className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/20 sm:h-[340px]"
               style={{ rotate: orbitRotation }}
             >
               <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-glow-gold" />
             </motion.div>
 
-            <motion.div className="absolute inset-0" style={{ rotate: orbitRotation }}>
+            <motion.div className="absolute inset-0 grid place-items-center" style={{ rotate: orbitRotation }}>
               {list.map((p, index) => {
                 let orbitIndex = index - activeIndex;
                 if (orbitIndex > list.length / 2) orbitIndex -= list.length;
@@ -265,7 +265,7 @@ export function WorksShowcase() {
                     animate={{ x, y, scale, opacity }}
                     transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: "easeOut" }}
                     style={{ rotate: counterRotation, zIndex: list.length - distance }}
-                    className="group absolute left-1/2 top-1/2 w-[min(74vw,350px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-primary/30 bg-card/75 text-left shadow-glow-blue backdrop-blur-xl transition-shadow hover:shadow-glow-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-[350px]"
+                    className="group col-start-1 row-start-1 w-[min(74vw,350px)] overflow-hidden rounded-2xl border border-primary/30 bg-card/75 text-left shadow-glow-blue backdrop-blur-xl transition-shadow hover:shadow-glow-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-[350px]"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden">
                       <img
